@@ -313,3 +313,50 @@ describe('getThumbmark error reporting', () => {
         global.fetch = originalFetch;
     });
 });
+
+describe('getThumbmark info.signals wiring', () => {
+    const claudeAgent = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-Agent/1.0) Chrome/158.0.0.0 Safari/537.36';
+
+    afterEach(() => jest.restoreAllMocks());
+
+    test('builds info.signals locally when no API is used', async () => {
+        jest.spyOn(navigator, 'userAgent', 'get').mockReturnValue(claudeAgent);
+        const result = await getThumbmark({ ...defaultOptions, cache_api_call: false, logging: false });
+        expect(result.info.signals).toEqual({
+            client_declared_bot: true,
+            client_declared_bot_name: 'claude-agent',
+            client_declared_bot_operator: 'anthropic',
+            client_declared_bot_kind: 'agent',
+        });
+        expect(result.info.uniqueness).toEqual({ score: 'api only' });
+    });
+
+    test('builds signals from the filtered components, so an excluded system gives null', async () => {
+        jest.spyOn(navigator, 'userAgent', 'get').mockReturnValue(claudeAgent);
+        const result = await getThumbmark({ ...defaultOptions, cache_api_call: false, logging: false, exclude: ['system'] });
+        expect(result.info.signals?.client_declared_bot).toBeNull();
+    });
+
+    test('does not change the thumbmark', async () => {
+        const plain = await getThumbmark({ ...defaultOptions, cache_api_call: false, logging: false });
+        jest.spyOn(navigator, 'userAgent', 'get').mockReturnValue(claudeAgent);
+        const declared = await getThumbmark({ ...defaultOptions, cache_api_call: false, logging: false });
+        expect(Object.keys(declared.components).sort()).toEqual(Object.keys(plain.components).sort());
+        expect(declared.components).not.toHaveProperty('signals');
+    });
+
+    test('uses the API info unchanged when the API answers', async () => {
+        const originalFetch = global.fetch;
+        global.fetch = jest.fn().mockResolvedValue({
+            ok: true,
+            status: 200,
+            json: async () => ({ thumbmark: 'api-hash', info: { signals: { timezone_country_mismatch: false } } }),
+        }) as unknown as typeof fetch;
+        jest.spyOn(navigator, 'userAgent', 'get').mockReturnValue(claudeAgent);
+
+        const result = await getThumbmark({ ...defaultOptions, api_key: 'k', cache_api_call: false, logging: false });
+
+        expect(result.info).toEqual({ signals: { timezone_country_mismatch: false } });
+        global.fetch = originalFetch;
+    });
+});
