@@ -24,6 +24,7 @@ import { sendCollectBeacon } from '../utils/collect';
 import { getApiPromise, isApiServedFromCache, ApiError, infoInterface } from "./api";
 import { collectObservations } from "../utils/observations";
 import { stableStringify } from "../utils/stableStringify";
+import { declaredBotSignals } from "../utils/declaredBot";
 
 
 /**
@@ -133,7 +134,13 @@ export async function getThumbmark(
     const filterMs = performance.now() - filterStart;
 
     const components = { ...clientComponentsResult, ...apiComponents };
-    const info: infoInterface = apiResult?.info || { uniqueness: { score: 'api only' } };
+    // Without an API response, the signals that need only browser data are computed here with
+    // the same functions the API uses. With one, the API's info is authoritative and used as is.
+    const system = clientComponentsResult.system as componentInterface | undefined;
+    const info: infoInterface = apiResult?.info || {
+      uniqueness: { score: 'api only' },
+      signals: { ...declaredBotSignals(system?.useragent) },
+    };
 
     // Use API thumbmark if available to ensure API/client sync, otherwise calculate locally
     let thumbmark: string;

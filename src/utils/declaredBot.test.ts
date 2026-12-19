@@ -1,4 +1,4 @@
-import { classifyUserAgent } from './declaredBot';
+import { classifyUserAgent, declaredBotSignals } from './declaredBot';
 
 // Real user agents seen in field data, 2026-11-18..2026-12-17.
 const declared: [ua: string, name: string, operator: string, kind: string][] = [
@@ -77,5 +77,34 @@ describe('classifyUserAgent', () => {
 
     it.each([undefined, null, ''])('returns null for %p', (ua) => {
         expect(classifyUserAgent(ua)).toBeNull();
+    });
+});
+
+describe('declaredBotSignals', () => {
+    it('reports a declared bot with its details', () => {
+        expect(declaredBotSignals('Mozilla/5.0 (KHTML, like Gecko; compatible; Claude-Agent/1.0) Chrome/158.0.0.0')).toEqual({
+            client_declared_bot: true,
+            client_declared_bot_name: 'claude-agent',
+            client_declared_bot_operator: 'anthropic',
+            client_declared_bot_kind: 'agent',
+        });
+    });
+
+    it('reports false with null details for a browser', () => {
+        expect(declaredBotSignals('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36')).toEqual({
+            client_declared_bot: false,
+            client_declared_bot_name: null,
+            client_declared_bot_operator: null,
+            client_declared_bot_kind: null,
+        });
+    });
+
+    it.each([undefined, null, '', 42])('reports null when there is no user agent to read: %p', (ua) => {
+        expect(declaredBotSignals(ua)).toEqual({
+            client_declared_bot: null,
+            client_declared_bot_name: null,
+            client_declared_bot_operator: null,
+            client_declared_bot_kind: null,
+        });
     });
 });

@@ -11,7 +11,7 @@ import { Thumbmark } from './thumbmark'
 import { filterThumbmarkData } from './functions/filterComponents'
 import { stableStringify } from './utils/stableStringify'
 import { ObservationsInterface } from './utils/observations'
-import { classifyUserAgent, DeclaredBot, DeclaredBotKind } from './utils/declaredBot'
+import { classifyUserAgent, declaredBotSignals, DeclaredBot, DeclaredBotKind, DeclaredBotSignals } from './utils/declaredBot'
 
 export {
     Thumbmark, getThumbmark, getVersion, ThumbmarkResponse, ThumbmarkError, ObservationsInterface,
@@ -23,7 +23,7 @@ export {
     stableStringify,
 
     // Self-declared bot in a user agent (same result in the browser and on a server)
-    classifyUserAgent, DeclaredBot, DeclaredBotKind,
+    classifyUserAgent, declaredBotSignals, DeclaredBot, DeclaredBotKind, DeclaredBotSignals,
 
     // deprecated functions. Don't use anymore.
     setOption, getFingerprint, getFingerprintData, getFingerprintPerformance, includeComponent

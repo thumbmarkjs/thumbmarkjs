@@ -116,6 +116,26 @@ With an `api_key` (or `simple_request`), the API request also carries an `observ
 - `exclude`, `include` and `stabilize` do not apply to observations.
 - The payload type is exported as `ObservationsInterface`.
 
+### Declared bots (`info.signals`)
+
+Some AI agents, crawlers and automated browsers run JavaScript and say what they are in their user agent (for example `Claude-Agent`, `Google-Agent`, `GPTBot` or `HeadlessChrome`). The result reports this in `info.signals`:
+
+```json
+{
+  "client_declared_bot": true,
+  "client_declared_bot_name": "claude-agent",
+  "client_declared_bot_operator": "anthropic",
+  "client_declared_bot_kind": "agent"
+}
+```
+
+- `client_declared_bot` is `true` when the user agent declares a bot, `false` when it does not, and `null` when there is no user agent to read (for example when `system` is excluded). The detail keys are `null` unless it is `true`.
+- `client_declared_bot_kind` is `crawler`, `fetcher` (fetches a page because a person asked an assistant), `agent` (drives a browser for a person) or `automation` (a generic automated or headless browser). Names, operators and kinds are open lists: expect new values.
+- It is computed in the browser when no API is used, and the API returns the same keys. It is not part of the fingerprint or the thumbmark hash.
+- The prefix names where the evidence comes from: `client_` means data the browser itself sent. A user agent is chosen by the client, so this is what the visitor claims, not proof. Agents that present an ordinary browser user agent are not reported here.
+- The [ThumbmarkJS API](https://www.thumbmarkjs.com) sees more than the browser reports: the request's IP address, headers and TLS handshake. It combines them into its own verdict in `info.classification.bot`.
+- `classifyUserAgent(userAgent)` is exported if you want the same classification for a user agent string on your own server.
+
 ### Collect beacon
 
 If you use a pro `api_key` (or proxy requests via `simple_request`), the API
