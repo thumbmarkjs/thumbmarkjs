@@ -35,6 +35,7 @@
     "src/functions/filterComponents.ts",
     "src/functions/index.ts",
     "src/functions/legacy_functions.ts",
+    "src/functions/signals.ts",
     "src/index.ts",
     "src/options.ts",
     "src/thumbmark.ts",
