@@ -42,6 +42,7 @@
     "src/utils/cache.ts",
     "src/utils/collect.ts",
     "src/utils/commonPixels.ts",
+    "src/utils/declaredBot.ts",
     "src/utils/ephemeralIFrame.ts",
     "src/utils/experimental.ts",
     "src/utils/getMostFrequent.ts",
