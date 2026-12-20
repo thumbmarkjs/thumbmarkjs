@@ -6,6 +6,7 @@ import { hash } from '../utils/hash';
 import { stableStringify } from '../utils/stableStringify';
 import { getCache, getApiResponseExpiry, setCache } from "../utils/cache";
 import type { ObservationsCollection } from "../utils/observations";
+import type { DeclaredBotKind } from "../utils/declaredBot";
 
 // ===================== Types & Interfaces =====================
 
@@ -43,9 +44,20 @@ export interface infoInterface {
         firstSeen: string,
         lastSeen: string,
     },
+    /**
+     * Evidence about this request. Keys are added over time, so tolerate unknown ones.
+     * `null` means "could not be determined", never "no": compare with `=== true` / `=== false`.
+     * The prefix names the source of the evidence (`client_` = data the browser sent),
+     * not where it was computed.
+     */
     signals?: {
-        /** null when the server cannot determine it. */
+        /** null when the server cannot determine it. API only. */
         timezone_country_mismatch?: boolean | null,
+        /** The user agent declares a bot. Computed locally when no API is used. See `DeclaredBotSignals`. */
+        client_declared_bot?: boolean | null,
+        client_declared_bot_name?: string | null,
+        client_declared_bot_operator?: string | null,
+        client_declared_bot_kind?: DeclaredBotKind | null,
         [key: string]: unknown,
     },
     timed_out?: boolean; // added for timeout handling

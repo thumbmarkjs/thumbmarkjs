@@ -55,6 +55,19 @@ Each component should:
 - Include unit tests  
 - Include a brief description of what it measures and why it adds entropy to the fingerprint
 
+## Adding a signal
+
+Signals are evidence about the visitor reported in `info.signals`, such as whether the user agent declares a bot. Unlike components, they never change `components` or the thumbmark hash.
+
+Signals that need only browser data are built in `buildLocalSignals()` in `src/functions/signals.ts`. To add one:
+
+- Write a pure function in its own module that takes component values and returns the new keys, then spread its result in `buildLocalSignals()`. The API imports the same function, so the browser and the API agree.
+- Use flat `snake_case` keys. The prefix names where the evidence comes from: `client_` for data the browser sent.
+- Use `null` for "could not be determined", never as a stand-in for `false`, and never throw.
+- Add tests in `src/functions/signals.test.ts` with plain component objects.
+
+Open an issue first, since a signal's key and type cannot change once released.
+
 ## Reporting a bug
 
 Before opening an issue, check whether the bug has already been reported.
