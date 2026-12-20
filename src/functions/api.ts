@@ -47,17 +47,20 @@ export interface infoInterface {
     /**
      * Evidence about this request. Keys are added over time, so tolerate unknown ones.
      * `null` means "could not be determined", never "no": compare with `=== true` / `=== false`.
-     * The prefix names the source of the evidence (`client_` = data the browser sent),
-     * not where it was computed.
+     * `declared_*` keys are what the visitor's software says about itself: a claim, not proof.
      */
     signals?: {
         /** null when the server cannot determine it. API only. */
         timezone_country_mismatch?: boolean | null,
-        /** The user agent declares a bot. Computed locally when no API is used. See `DeclaredBotSignals`. */
-        client_declared_bot?: boolean | null,
-        client_declared_bot_name?: string | null,
-        client_declared_bot_operator?: string | null,
-        client_declared_bot_kind?: DeclaredBotKind | null,
+        /**
+         * The visitor's software declares itself a bot. Computed locally when no API is used;
+         * the API sees more of the request, so its value can be `true` where a local check is not.
+         * See `DeclaredBotSignals`.
+         */
+        declared_bot?: boolean | null,
+        declared_bot_name?: string | null,
+        declared_bot_operator?: string | null,
+        declared_bot_kind?: DeclaredBotKind | null,
         [key: string]: unknown,
     },
     timed_out?: boolean; // added for timeout handling

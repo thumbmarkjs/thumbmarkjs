@@ -323,10 +323,10 @@ describe('getThumbmark info.signals wiring', () => {
         jest.spyOn(navigator, 'userAgent', 'get').mockReturnValue(claudeAgent);
         const result = await getThumbmark({ ...defaultOptions, cache_api_call: false, logging: false });
         expect(result.info.signals).toEqual({
-            client_declared_bot: true,
-            client_declared_bot_name: 'claude-agent',
-            client_declared_bot_operator: 'anthropic',
-            client_declared_bot_kind: 'agent',
+            declared_bot: true,
+            declared_bot_name: 'claude-agent',
+            declared_bot_operator: 'anthropic',
+            declared_bot_kind: 'agent',
         });
         expect(result.info.uniqueness).toEqual({ score: 'api only' });
     });
@@ -334,7 +334,7 @@ describe('getThumbmark info.signals wiring', () => {
     test('builds signals from the filtered components, so an excluded system gives null', async () => {
         jest.spyOn(navigator, 'userAgent', 'get').mockReturnValue(claudeAgent);
         const result = await getThumbmark({ ...defaultOptions, cache_api_call: false, logging: false, exclude: ['system'] });
-        expect(result.info.signals?.client_declared_bot).toBeNull();
+        expect(result.info.signals?.declared_bot).toBeNull();
     });
 
     test('does not change the thumbmark', async () => {

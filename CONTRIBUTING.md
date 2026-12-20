@@ -62,7 +62,7 @@ Signals are evidence about the visitor reported in `info.signals`, such as wheth
 Signals that need only browser data are built in `buildLocalSignals()` in `src/functions/signals.ts`. To add one:
 
 - Write a pure function in its own module that takes component values and returns the new keys, then spread its result in `buildLocalSignals()`. The API imports the same function, so the browser and the API agree.
-- Use flat `snake_case` keys. The prefix names where the evidence comes from: `client_` for data the browser sent.
+- Use flat `snake_case` keys that say what the evidence is, for example `declared_bot` for what the visitor's software says about itself.
 - Use `null` for "could not be determined", never as a stand-in for `false`, and never throw.
 - Add tests in `src/functions/signals.test.ts` with plain component objects.
 
