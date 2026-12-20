@@ -136,29 +136,30 @@ export function classifyUserAgent(userAgent: string | null | undefined): Declare
 }
 
 /**
- * The `client_declared_bot*` keys of `info.signals`, derived from the `system.useragent`
- * component. The API returns the same keys computed the same way, so a response has them
- * whether or not an API key is used.
+ * The `declared_bot*` keys of `info.signals`, derived from the `system.useragent`
+ * component. The API returns the same keys, so a response has them whether or not an API
+ * key is used. The API sees more of the request than the browser, so its `declared_bot` can
+ * be `true` where this local result is `false`.
  *
- * - `client_declared_bot`: `true` when the user agent declares a bot, `false` when it does
+ * - `declared_bot`: `true` when the user agent declares a bot, `false` when it does
  *   not, `null` when there is no user agent to read (for example `system` was excluded).
- * - The detail keys are `null` whenever `client_declared_bot` is not `true`.
+ * - The detail keys are `null` whenever `declared_bot` is not `true`.
  *
- * The user agent is chosen by the client, so these keys say what the client claims.
+ * "Declared" means the visitor's software says so itself: these keys are a claim, not proof.
  */
 export interface DeclaredBotSignals {
-    client_declared_bot: boolean | null;
-    client_declared_bot_name: string | null;
-    client_declared_bot_operator: string | null;
-    client_declared_bot_kind: DeclaredBotKind | null;
+    declared_bot: boolean | null;
+    declared_bot_name: string | null;
+    declared_bot_operator: string | null;
+    declared_bot_kind: DeclaredBotKind | null;
 }
 
 export function declaredBotSignals(userAgent: unknown): DeclaredBotSignals {
     const bot = typeof userAgent === 'string' && userAgent.length > 0 ? classifyUserAgent(userAgent) : undefined;
     return {
-        client_declared_bot: bot === undefined ? null : bot !== null,
-        client_declared_bot_name: bot ? bot.name : null,
-        client_declared_bot_operator: bot ? bot.operator : null,
-        client_declared_bot_kind: bot ? bot.kind : null,
+        declared_bot: bot === undefined ? null : bot !== null,
+        declared_bot_name: bot ? bot.name : null,
+        declared_bot_operator: bot ? bot.operator : null,
+        declared_bot_kind: bot ? bot.kind : null,
     };
 }

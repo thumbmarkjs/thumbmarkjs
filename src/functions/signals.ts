@@ -13,9 +13,9 @@ export type SignalsInterface = NonNullable<infoInterface['signals']>;
  *
  * - Write a pure function that takes component values and returns the new keys, and spread
  *   its result below. Put the logic in its own module so the API can import and call the
- *   same function, which keeps the browser and the API in agreement.
- * - Keys are flat `snake_case`. The prefix names where the evidence comes from, not where it
- *   is computed: `client_` for data the browser sent (components).
+ *   same function on the same data, which keeps the browser and the API in agreement.
+ * - Keys are flat `snake_case` and say what the evidence is, for example `declared_bot` for
+ *   what the visitor's software says about itself.
  * - Values are `boolean | number | string | string[] | null`, and a key's type never changes.
  *   `null` means "could not be determined" (for example the component was excluded); it is
  *   never a stand-in for `false`. A detail key is `null` when its boolean is not `true`.
